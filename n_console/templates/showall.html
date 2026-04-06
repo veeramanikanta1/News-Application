@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+<!--doctors complete list-->
+{% block content %}
+ {% if newses %}
+<div class="mb-3">
+            <a href="{% url 'newsList' %}" class="btn btn-primary">VIEW ALL NEWS</a>
+        </div>
+<div class="container">
+   <div class="row">
+   {% for news in newses %}
+    <div class="col-md-3">
+      <div class="card" style="width: 18rem;">
+        <img src="{{ news.cover_image.url }}" class="card-img-top" alt="...">
+        <div class="card-body">
+           <h5 class="card-title">{{news.news_title}}</h5>
+            <p class="card-subtitle">{{news.news_type}}</p>
+            <p class="card-text">{{news.news_full_description}}</p>
+           <a href="{% url 'news' news.id %}" class="btn btn-primary">show all details</a>
+             <a href="{% url 'update' news.id %}"> <button type="button" class="btn btn-primary">Update</button></a>
+            <a href="{% url 'delete' news.id %}"> <button type="button" class="btn btn-danger">Delete</button></a>
+        </div>
+      </div>
+      </div>
+{% endfor %}
+ </div>
+</div>
+<!-- Centered Pagination -->
+<div class="row m-5">
+    <div class="col-md-12">
+        {% if newses.has_other_pages %}
+            <ul class="pagination justify-content-center">
+                <!-- Previous Button - FIXED -->
+                {% if newses.has_previous %}
+                    <li class="page-item">
+                        <a href="?page={{ newses.previous_page_number }}" class="page-link">Previous</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+                {% endif %}
+
+                <!-- Page Numbers -->
+                {% for i in newses.paginator.page_range %}
+                    {% if newses.number == i %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ i }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a href="?page={{ i }}" class="page-link">{{ i }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Next Button -->
+                {% if newses.has_next %}
+                    <li class="page-item">
+                        <a href="?page={{ products.next_page_number }}" class="page-link">Next</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+                {% endif %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<p style="color:blue"><b>...No details found...</b></p>
+{% endif %}
+{% endblock %}
+
+

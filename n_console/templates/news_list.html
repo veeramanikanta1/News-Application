@@ -1,0 +1,821 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<body class="bg-light fixed-top">
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom border-2 border-primary">
+    <div class="container-fluid px-4">
+        <span class="navbar-brand fw-bold text-primary">NEWS LIST</span>
+        <div class="collapse navbar-collapse justify-content-end">
+            <ul class="navbar-nav">
+                <li class="nav-item"><span class="nav-link text-primary fw-bold bg-light">DASHBOARD</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">NEWS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">CATEGORIES</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">AUTHORS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">REPORTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">ADMIN</span></li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid bg-light">
+    <div class="row">
+        <div class="col-md-2 p-0 border-end border-primary bg-white">
+            <div class="list-group list-group-flush">
+                <div class="list-group-item fw-bold">MAIN MENU</div>
+                <div class="list-group-item  text-primary fw-bold bg-light">Dashboard</div>
+                <div class="list-group-item text-dark">News</div>
+                <div class="list-group-item text-dark">Categories</div>
+                <div class="list-group-item text-dark">Authors</div>
+                <div class="list-group-item text-dark">Reports</div>
+                <div class="list-group-item text-dark">Settings</div>
+            </div>
+        </div>
+        <div class="col-md-10 p-4 bg-light">
+            <h2 class="border-bottom border-primary pb-2 mb-4 text-primary">NEWS LIST</h2>
+            <div class="d-flex gap-2 mb-4">
+                <form class="d-flex" role="search" method="get" action="{% url 'search' %}" style="width:85%;">
+        <input class="form-control me-2" name="query" type="search" placeholder="Search" aria-label="Search"/>
+        <button class="btn btn-outline-success btn-primary text-white" type="submit">Search</button>
+      </form>
+                <div class="p-2" style="margin-top:-7px;">
+                <button class="btn btn-primary " data-bs-toggle="modal" data-bs-target="#addModal">
+                     ADD NEWS
+                </button></div>
+            </div>
+            <div class="table-responsive bg-white rounded shadow-sm">
+                <table class="table table-bordered table-hover mb-0">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th class="bg-primary text-white">TITLE</th>
+                            <th class="bg-primary text-white">TYPE</th>
+                            <th class="bg-primary text-white">CATEGORY</th>
+                            <th class="bg-primary text-white">PUBLISH DATE</th>
+<!--                            <th class="bg-primary text-white">STATUS</th>-->
+                            <th class="bg-primary text-white">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for news in news_list %}
+                        <tr>
+                            <td>{{ news.news_title }}</td>
+                            <td>{{ news.news_type|default:'-' }}</td>
+                            <td>{{ news.category|default:'-' }}</td>
+                            <td>{{ news.publish_date|date:'Y-m-d' }}</td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#viewModal{{ news.id }}">
+                                        VIEW
+                                    </button>
+                                    <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ news.id }}">
+                                        EDIT
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ news.id }}">
+                                         DELETE
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                No news found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-primary">Showing 1 to {{ news_list.count }} of {{ news_list.count }} entries</span>
+<!--                <nav aria-label="Page navigation example">-->
+<!--                  <ul class="pagination">-->
+<!--                    <li class="page-item">-->
+<!--                      <a class="page-link" href="#" aria-label="Previous">-->
+<!--                        <span aria-hidden="true">&laquo;</span>-->
+<!--                      </a>-->
+<!--                    </li>-->
+<!--                    <li class="page-item"><a class="page-link" href="#">1</a></li>-->
+<!--                    <li class="page-item"><a class="page-link" href="#">2</a></li>-->
+<!--                    <li class="page-item"><a class="page-link" href="#">3</a></li>-->
+<!--                    <li class="page-item">-->
+<!--                      <a class="page-link" href="#" aria-label="Next">-->
+<!--                        <span aria-hidden="true">&raquo;</span>-->
+<!--                      </a>-->
+<!--                    </li>-->
+<!--                  </ul>-->
+<!--                </nav>-->
+<!--                 <h5>Pagination</h5>-->
+            <div class="row m-5">
+                    <div class="col-md-12 m-3">
+                        {% if news_list.has_other_pages %}
+                            <ul class="pagination">
+                                {% if news_list.has_previous %}
+                                    <li class="page-item">
+                                        <a href="?page={{ news_list.previous_page_number }}" class="page-link">Previous</span></a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <a href="?page={{ news_list.paginator.number_pages }}" class="page-link">Previous</a>
+                                    </li>
+                                {% endif %}
+
+                                <!--Open Number Pagination -->
+                                {% for i in news_list.paginator.page_range %}
+                                    {% if news_list.number == i %}
+                                        <li class="page-item active">
+                                            <a href="?page={{ i }}" class="page-link">{{ i }}</a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item">
+                                            <a href="?page={{ i }}" class="page-link">{{ i }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                <!-- Closed Number Pagination -->
+
+                                <!-- Here Next Button is started -->
+                                {% if news_list.has_next %}
+                                    <li class="page-item">
+                                        <a href="?page={{ products.next_page_number }}" class="page-link">Next</span></a>
+                                    </li>
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <a href="?page={{ news_list.paginator.number_pages }}" class="page-link">Next</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-primary">Rows per page:</span>
+                    <select class="form-select form-select-sm w-auto border-primary">
+                        <option>10</option>
+                        <option>25</option>
+                        <option>50</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">ADD NEWS</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="{% url 'add_news1' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Basic Information Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3"><i class="bi bi-book"></i> Basic Information</h5>
+
+                    <!-- News Title -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">News Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="news_title" placeholder="Enter news title" required>
+                    </div>
+
+                    <!-- Short Summary -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Short Summary <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="news_short_summary" rows="2" placeholder="Brief summary of the news" required></textarea>
+                    </div>
+
+                    <!-- Full Description -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Full Description</label>
+                        <textarea class="form-control" name="news_full_description" rows="4" placeholder="Detailed news content"></textarea>
+                    </div>
+
+                    <!-- Category Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3"><i class="bi bi-tags"></i> Category & Type</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">News Type <span class="text-danger">*</span></label>
+                            <select class="form-select" name="news_type" required>
+                                <option value="">Select Type</option>
+                                <option value="Announcement">Announcement</option>
+                                <option value="Update">Update</option>
+                                <option value="Alert">Alert</option>
+                                <option value="Event">Event</option>
+                                <option value="Press Release">Press Release</option>
+                            </select>
+                        </div>
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label fw-bold text-primary">Category</label>-->
+<!--                            <input type="text" class="form-control" name="category" placeholder="e.g., Technology, Sports">-->
+<!--                        </div>-->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Category</label>
+                            <select class="form-select" id="add_category" name="category" onchange="filterSubCategories(this.value,'add_sub_category')">
+
+                                <option value="">Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.category }}</option>
+                                {% endfor %}
+
+                                </select>
+                        </div>
+
+                    </div>
+
+<!--                    <div class="row mb-3">-->
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label fw-bold text-primary">Sub Category</label>-->
+<!--                            <input type="text" class="form-control" name="sub_category" placeholder="e.g., Mobile, Cricket">-->
+<!--                        </div>-->
+<!--                    </div>-->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category</label>
+                            <select class="form-select" id="add_sub_category" name="sub_category">
+                            <option value="">Select Sub Category</option>
+
+                            {% for sub in subcategories %}
+                            <option value="{{ sub.id }}" data-category="{{ sub.category.id }}">
+                            {{ sub.sub_category }}
+                            </option>
+                            {% endfor %}
+
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Publication Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3"><i class="bi bi-calendar"></i> Publication Details</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Publish Date</label>
+                            <input type="date" class="form-control" name="publish_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Publish Time</label>
+                            <input type="time" class="form-control" name="publish_time" step="60">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Expiry Date</label>
+                            <input type="date" class="form-control" name="expiry_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Publication Status</label>
+                            <select class="form-select" name="publication_status">
+                                <option value="Draft">Draft</option>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Published">Published</option>
+                                <option value="Archived">Archived</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Visibility</label>
+                            <select class="form-select" name="visibility">
+                                <option value="Public">Public</option>
+                                <option value="Registered Users">Registered Users</option>
+                                <option value="Internal">Internal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Featured & Priority -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3"><i class="bi bi-star"></i> Featured Settings</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Featured News</label>
+                            <select class="form-select" name="featured_news">
+                                <option value="False">No</option>
+                                <option value="True">Yes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Priority Order</label>
+                            <input type="number" class="form-control" name="priority_order" min="0" placeholder="0">
+                        </div>
+                    </div>
+
+                    <!-- Images Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3"><i class="bi bi-image"></i> Images</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Cover Image</label>
+                        <input type="file" class="form-control" name="cover_image" accept="image/*">
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Image Caption</label>
+                            <input type="text" class="form-control" name="image_caption" placeholder="Caption for the image">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Image Alt Text</label>
+                            <input type="text" class="form-control" name="image_alt_text" placeholder="Alt text for accessibility">
+                        </div>
+                    </div>
+
+                    <!-- Gallery Images Section -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Gallery Images (JSON)</label>
+                        <input type="text" class="form-control" name="gallery_images" placeholder='["image1.jpg", "image2.jpg"]'>
+                        <small class="text-muted d-block mt-1">Enter JSON array of image URLs</small>
+                    </div>
+
+                    <!-- Media Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3"><i class="bi bi-play-btn"></i> Media</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Video URL</label>
+                            <input type="url" class="form-control" name="video_url" placeholder="https://www.youtube.com/watch?v=...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Document Attachments</label>
+                            <input type="file" class="form-control" name="document_attachments" accept=".pdf,.doc,.docx,.txt">
+                        </div>
+                    </div>
+
+                    <div class="text-center border-top pt-3 mt-3">
+                        <button type="submit" class="btn btn-primary px-4">SAVE NEWS</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Modals for each news -->
+{% for news in news_list %}
+<!-- VIEW MODAL {{ news.id }} - ORIGINAL GALLERY DESIGN RESTORED -->
+<div class="modal fade" id="viewModal{{ news.id }}" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">News Information</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <div class="border p-4 bg-white rounded">
+                    <h4 class="text-primary">News Details</h4>
+                    <p class="text-muted">Dashboard / News Details</p>
+
+                    <div class="alert alert-light border">
+                        <strong class="text-primary">News ID:</strong> {{ news.id }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card p-4">
+                                <h2 style="color: #1e4a7a;">{{ news.news_title }}</h2>
+                                <p class="text-muted">{{ news.news_short_summary|default:'Short summary' }}</p>
+
+                                {% if news.cover_image %}
+                                <img src="{{ news.cover_image.url }}" class="img-fluid mb-3 border rounded" style="max-height:400px; width:100%; object-fit:cover;" onerror="this.src='/static/default-news.jpg'">
+                                {% else %}
+                                <img src="/static/default-news.jpg" class="img-fluid mb-3 border rounded" style="max-height:400px; width:100%; object-fit:cover;">
+                                {% endif %}
+                                <div class="text-muted fst-italic">{{ news.image_caption|default:'' }}</div>
+
+                                <hr class="my-3">
+
+                                <h5 class="text-primary">News Full Content</h5>
+                                <p>{{ news.news_full_description|default:'Full content' }}</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card p-3">
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">News Type</strong>
+                                    <span>{{ news.news_type|default:'N/A' }}</span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Category</strong>
+                                    <span>{{ news.category|default:'N/A' }}</span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Sub-Category</strong>
+                                    <span>{{ news.sub_category|default:'N/A' }}</span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Publish Date</strong>
+                                    <span>{{ news.publish_date|default:'N/A' }}</span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Publish Time</strong>
+                                    <span>{{ news.publish_time|default:'N/A' }}</span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Expiry Date</strong>
+                                    <span>{{ news.expiry_date|default:'No expiry' }}</span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Status</strong>
+                                    <span>
+                                        {{ news.publication_status|default:'Published' }}
+                                        {% if news.featured_news %} <span class="badge bg-success">Featured</span>{% endif %}
+                                    </span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Visibility</strong>
+                                    <span>{{ news.visibility|default:'Public' }}</span>
+                                </div>
+                                <div class="mb-2 pb-2 border-bottom">
+                                    <strong class="text-primary d-block">Priority</strong>
+                                    <span>{{ news.priority_order|default:'0' }}</span>
+                                </div>
+                                <div>
+                                    <strong class="text-primary d-block">Image Alt Text</strong>
+                                    <span>{{ news.image_alt_text|default:'N/A' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary mt-4">Gallery Images</h6>
+
+                    <!-- ORIGINAL SLIDER DESIGN - Static version with buttons -->
+                    <div class="position-relative bg-light p-3 rounded border" style="min-height: 200px;">
+                        <!-- Left Button (disabled) -->
+                        <button class="btn btn-secondary position-absolute start-0 top-50 translate-middle-y ms-2" disabled>‹</button>
+
+                        <!-- Gallery Images - Displayed in a row exactly like original -->
+                        <div class="d-flex overflow-hidden" style="gap: 20px; margin: 0 40px;">
+                            <div style="min-width: 225px;">
+                                <img src="{% if news.cover_image %}{{ news.cover_image.url }}{% else %}/static/default-news.jpg{% endif %}" class="img-fluid border rounded" style="height: 180px; width: 100%; object-fit: cover;" onerror="this.src='/static/default-news.jpg'">
+                            </div>
+                            <div style="min-width: 225px;">
+                                <img src="{% if news.cover_image %}{{ news.cover_image.url }}{% else %}/static/default-news.jpg{% endif %}" class="img-fluid border rounded" style="height: 180px; width: 100%; object-fit: cover;" onerror="this.src='/static/default-news.jpg'">
+                            </div>
+                            <div style="min-width: 225px;">
+                                <img src="{% if news.cover_image %}{{ news.cover_image.url }}{% else %}/static/default-news.jpg{% endif %}" class="img-fluid border rounded" style="height: 180px; width: 100%; object-fit: cover;" onerror="this.src='/static/default-news.jpg'">
+                            </div>
+                            <div style="min-width: 225px;">
+                                <img src="{% if news.cover_image %}{{ news.cover_image.url }}{% else %}/static/default-news.jpg{% endif %}" class="img-fluid border rounded" style="height: 180px; width: 100%; object-fit: cover;" onerror="this.src='/static/default-news.jpg'">
+                            </div>
+                        </div>
+
+                        <!-- Right Button (disabled) -->
+                        <button class="btn btn-secondary position-absolute end-0 top-50 translate-middle-y me-2" disabled>›</button>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card p-3">
+                                <strong class="text-primary">Video URL:</strong>
+                                <p class="text-muted mb-0">{{ news.video_url|default:'N/A' }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card p-3">
+                                <strong class="text-primary">Document Attachments:</strong><br>
+                                <p class="text-muted mb-0">{% if news.document_attachments %}Document available{% else %}No document{% endif %}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT MODAL {{ news.id }} -->
+<div class="modal fade" id="editModal{{ news.id }}" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white sticky-top">
+                <h5 class="modal-title">EDIT NEWS</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="/EditNews/{{ news.id }}/" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="id" value="{{ news.id }}">
+
+                    <!-- Basic Information Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Basic Information</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Title *</label>
+                        <input type="text" class="form-control" name="news_title" value="{{ news.news_title }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Short Summary *</label>
+                        <textarea class="form-control" name="news_short_summary" rows="2" required>{{ news.news_short_summary }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Full Content</label>
+                        <textarea class="form-control" name="news_full_description" rows="4">{{ news.news_full_description }}</textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">News Type *</label>
+                            <select class="form-select" name="news_type" required>
+                                <option value="">Select Type</option>
+                                <option value="Announcement" {% if news.news_type == 'Announcement' %}selected{% endif %}>Announcement</option>
+                                <option value="Update" {% if news.news_type == 'Update' %}selected{% endif %}>Update</option>
+                                <option value="Alert" {% if news.news_type == 'Alert' %}selected{% endif %}>Alert</option>
+                                <option value="Event" {% if news.news_type == 'Event' %}selected{% endif %}>Event</option>
+                                <option value="Press Release" {% if news.news_type == 'Press Release' %}selected{% endif %}>Press Release</option>
+                            </select>
+                        </div>
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label fw-bold text-primary">Category *</label>-->
+<!--                            <input type="text" class="form-control" name="category" value="{{ news.category }}" required>-->
+<!--                        </div>-->
+                         <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Category</label>
+<!--                            <input type="text" class="form-control" name="category" value="{{ news.category }}">-->
+                            <select class="form-select" id="edit_category_{{ news.id }}" name="category" onchange="filterSubCategories(this.value,'edit_sub_category_{{ news.id }}')">
+
+                            <option value="">Select Category</option>
+
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if news.category.id == cat.id %}selected{% endif %}>
+                            {{ cat.category }}
+                            </option>
+                            {% endfor %}
+
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label fw-bold text-primary">Sub Category</label>-->
+<!--                            <input type="text" class="form-control" name="sub_category" value="{{ news.sub_category }}">-->
+<!--                        </div>-->
+                         <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category</label>
+<!--                            <input type="text" class="form-control" name="Sub_Category" value="{{ news.Sub_Category }}">-->
+                            <select class="form-select" id="edit_sub_category_{{ news.id }}" name="sub_category">
+
+                            <option value="">Select Sub Category</option>
+
+                            {% for sub in subcategories %}
+                            <option value="{{ sub.id }}" data-category="{{ sub.category.id }}"
+                                    {% if news.sub_category.id == sub.id %}selected{% endif %}>
+                            {{ sub.sub_category }}
+                            </option>
+
+{% endfor %}
+</select>
+                        </div>
+                    </div>
+
+                    <!-- Date & Time Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Publication Details</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Publish Date</label>
+                            <input type="date" class="form-control" name="publish_date" value="{{ news.publish_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Publish Time</label>
+                            <input type="time" class="form-control" name="publish_time" value="{{ news.publish_time|time:'H:i' }}" step="60">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Expiry Date</label>
+                            <input type="date" class="form-control" name="expiry_date" value="{{ news.expiry_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Publication Status</label>
+                            <select class="form-select" name="publication_status">
+                                <option value="Draft" {% if news.publication_status == 'Draft' %}selected{% endif %}>Draft</option>
+                                <option value="Scheduled" {% if news.publication_status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+                                <option value="Published" {% if news.publication_status == 'Published' %}selected{% endif %}>Published</option>
+                                <option value="Archived" {% if news.publication_status == 'Archived' %}selected{% endif %}>Archived</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Visibility</label>
+                            <select class="form-select" name="visibility">
+                                <option value="Public" {% if news.visibility == 'Public' %}selected{% endif %}>Public</option>
+                                <option value="Registered Users" {% if news.visibility == 'Registered Users' %}selected{% endif %}>Registered Users</option>
+                                <option value="Internal" {% if news.visibility == 'Internal' %}selected{% endif %}>Internal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Featured & Priority -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Featured Settings</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Featured News</label>
+                            <select class="form-select" name="featured_news">
+                                <option value="True" {% if news.featured_news %}selected{% endif %}>Yes</option>
+                                <option value="False" {% if not news.featured_news %}selected{% endif %}>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Priority Order</label>
+                            <input type="number" class="form-control" name="priority_order" value="{{ news.priority_order|default:'0' }}" min="0">
+                        </div>
+                    </div>
+
+                    <!-- Images Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Images</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold text-primary">Cover Image</label>
+                            {% if news.cover_image %}
+                            <div class="bg-light p-2 border rounded mb-2">
+                                <p class="mb-2 fw-bold">Current Image:</p>
+                                <img src="{{ news.cover_image.url }}" class="img-thumbnail" style="max-width:200px;">
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="cover_image" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Image Caption</label>
+                            <input type="text" class="form-control" name="image_caption" value="{{ news.image_caption }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Image Alt Text</label>
+                            <input type="text" class="form-control" name="image_alt_text" value="{{ news.image_alt_text }}">
+                        </div>
+                    </div>
+                    <!-- Media Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Media</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Document Attachments</label>
+                            {% if news.document_attachments %}
+                            <div class="bg-light p-2 border rounded mb-2">
+                                <p class="mb-2 fw-bold">Current Document: <span class="text-muted">{{ news.document_attachments.name|slice:"20:" }}</span></p>
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="document_attachments">
+                        </div>
+                    </div>
+
+                    <!-- Gallery Images Section (JSONField) -->
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold text-primary">Gallery Images (JSON)</label>
+                            <input type="text" class="form-control" name="gallery_images" value='{{ news.gallery_images|default:'' }}' placeholder='["image1.jpg", "image2.jpg"]'>
+                            <small class="text-muted d-block mt-1">Enter JSON array of image URLs</small>
+                        </div>
+                    </div>
+                    <div class="text-center border-top pt-3">
+                        <button type="submit" class="btn btn-primary px-4">SAVE CHANGES</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- DELETE MODAL {{ news.id }} -->
+<div class="modal fade" id="deleteModal{{ news.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white sticky-top">
+                <h5 class="modal-title">DELETE NEWS</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Are you sure you want to permanently delete this news?
+                </div>
+                <div class="card mb-3">
+                    <div class="card-body d-flex gap-3">
+                        {% if news.cover_image %}
+                        <img src="{{ news.cover_image.url }}" style="width:80px; height:80px; object-fit:cover;" class="border rounded" onerror="this.style.display='none'">
+                        {% endif %}
+                        <div>
+                            <h6 class="fw-bold mb-2">{{ news.news_title }}</h6>
+                            <p class="mb-1 text-muted">{{ news.news_type|default:'General' }}</p>
+                            <p class="mb-0 text-muted">{{ news.publish_date|date:'Y-m-d'|default:'Date not set' }}</p>
+                        </div>
+                    </div>
+                </div>
+                <form method="POST" action="/newsDelete/{{ news.id }}/">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-danger px-4">DELETE</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light sticky-bottom">
+                <span class="text-primary fw-bold"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<script>
+function filterSubCategories(categoryId, targetSelectId) {
+
+    const targetSelect = document.getElementById(targetSelectId);
+
+    if (!targetSelect) return;
+
+    const options = targetSelect.querySelectorAll('option');
+
+    options.forEach(opt => {
+
+        if (opt.value === '') {
+            opt.style.display = 'block';
+        } else {
+            opt.style.display = 'none';
+        }
+
+    });
+
+    if (categoryId) {
+
+        options.forEach(opt => {
+
+            if (opt.dataset.category == categoryId) {
+                opt.style.display = 'block';
+            }
+
+        });
+
+    } else {
+
+        options.forEach(opt => {
+            opt.style.display = 'block';
+        });
+
+    }
+
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+
+    const addCategory = document.getElementById('add_category');
+
+    if(addCategory){
+        filterSubCategories(addCategory.value,'add_sub_category');
+    }
+
+    {% for news in news_list %}
+
+    const editCategory{{news.id}} =
+    document.getElementById('edit_category_{{news.id}}');
+
+    if(editCategory{{news.id}}){
+
+        filterSubCategories(
+        editCategory{{news.id}}.value,
+        'edit_sub_category_{{news.id}}'
+        );
+
+    }
+
+    {% endfor %}
+
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+{% endblock %}
